@@ -6,15 +6,17 @@
 //    PNG. Frame 288 must equal frame 0, or the loop has a seam.
 // 2. ffmpeg encodes them: H.264 High, yuv420p, BT.709 limited range, tagged as such (colr nclx),
 //    one thread, no audio, faststart.
-// 3. ffmpeg decodes the MP4 back to RGB the way a player does (BT.709, limited range), and every
-//    pixel of every frame must be at or under RAIN_LUMINANCE_CAP. The peak and the first frame that
-//    reaches it are recorded.
+// 3. The MP4 is decoded twice: by ffmpeg as a player does (BT.709, limited range), and by the same
+//    headless Chromium, each frame seeked at its centre and drawn to a canvas, as a page shows it.
+//    Every pixel of every frame must be at or under RAIN_LUMINANCE_CAP in both. Chromium's peak and
+//    the first frame that reaches it go in the README's row, since that is what a browser shows;
+//    ffmpeg's are recorded beside them.
 // 4. The README's asset row and build record are rewritten with what shipped.
 // With --samples, the brightest and a typical frame at 1400 and 600 px (cropped as `fit: cover`
 // crops them) and a 4 s clip across the loop's seam are written there, as is and brightened.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize, relative, sep } from "node:path";
@@ -49,14 +51,24 @@ function run(bin, argv) {
   return result;
 }
 
-/** Serves assets/ and tools/rain/ only, for the page and its font. */
+/** Serves assets/fonts/, tools/rain/ and the clip only, for the page, its font and the scan. */
 function serve() {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".ttf": "font/ttf" };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".ttf": "font/ttf", ".mp4": "video/mp4" };
   const server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url, "http://x").pathname)).replace(/^\/+/, "");
-    const allowed = [`assets${sep}fonts${sep}`, `tools${sep}rain${sep}`].some((prefix) => path.startsWith(prefix)) && !relative(root, join(root, path)).startsWith("..");
+    const allowed = (path === normalize(CLIP) || [`assets${sep}fonts${sep}`, `tools${sep}rain${sep}`].some((prefix) => path.startsWith(prefix))) && !relative(root, join(root, path)).startsWith("..");
     if (!allowed || !existsSync(join(root, path))) return void response.writeHead(404).end();
-    response.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
+    const type = types[extname(path)] ?? "application/octet-stream";
+    // A video seeks with ranged requests.
+    const size = statSync(join(root, path)).size;
+    const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
+    if (range) {
+      const start = Number(range[1]);
+      const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      response.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
+      return void createReadStream(join(root, path), { start, end }).pipe(response);
+    }
+    response.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "content-length": size });
     createReadStream(join(root, path)).pipe(response);
   });
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
@@ -128,6 +140,79 @@ function decodeMaxima(file) {
   });
 }
 
+/**
+ * In the browser: frames `from` to `to` (exclusive) of the clip, each seeked at its centre on a
+ * video of its own and drawn to a canvas at the clip's size, as { max, x, y }: the brightest pixel
+ * in WCAG relative luminance and where it first is.
+ */
+async function pageMaxima({ src, fps, from, to }) {
+  const lut = Array.from({ length: 256 }, (_, c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const video = document.createElement("video");
+  const once = (name) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`no ${name} event within 10 s`)), 10_000);
+    video.addEventListener(name, () => { clearTimeout(timer); resolve(); }, { once: true });
+  });
+  video.muted = true;
+  video.preload = "auto";
+  const loaded = once("loadeddata");
+  video.src = src;
+  await loaded;
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const out = [];
+  for (let f = from; f < to; f++) {
+    const seeked = once("seeked");
+    video.currentTime = (f + 0.5) / fps;
+    await seeked;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let max = -1;
+    let at = 0;
+    for (let p = 0; p < data.length; p += 4) {
+      const l = 0.2126 * lut[data[p]] + 0.7152 * lut[data[p + 1]] + 0.0722 * lut[data[p + 2]];
+      if (l > max) { max = l; at = p / 4; }
+    }
+    out.push({ max, x: at % canvas.width, y: Math.floor(at / canvas.width) });
+  }
+  video.removeAttribute("src");
+  video.load();
+  return { width: canvas.width, height: canvas.height, maxima: out };
+}
+
+/** Plays the clip in the headless Chromium and measures each frame's brightest pixel. */
+async function browserMaxima() {
+  const server = await serve();
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
+  try {
+    const page = await browser.newPage();
+    const base = `http://127.0.0.1:${server.address().port}`;
+    await page.goto(`${base}/tools/rain/rain.html`);
+    const maxima = [];
+    // 48 frames a call, so no single call nears the protocol's timeout.
+    for (let from = 0; from < RAIN.frames; from += 48) {
+      const batch = await page.evaluate(pageMaxima, { src: `${base}/${CLIP}`, fps: RAIN.fps, from, to: Math.min(from + 48, RAIN.frames) });
+      if (batch.width !== RAIN.width || batch.height !== RAIN.height) throw new Error(`the browser decoded ${batch.width}×${batch.height}, not ${RAIN.width}×${RAIN.height}`);
+      maxima.push(...batch.maxima);
+    }
+    return maxima;
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+/** The peak, the first frame that reaches it, and a frame of median brightness. */
+function summarise(maxima) {
+  const peak = Math.max(...maxima.map((m) => m.max));
+  const sorted = maxima.map((m, f) => [m.max, f]).sort((a, b) => a[0] - b[0]);
+  return { peak, peakFrame: maxima.findIndex((m) => m.max === peak), typical: sorted[Math.floor(sorted.length / 2)][1] };
+}
+
 function writeSamples(dir, clip, brightest, typical) {
   mkdirSync(dir, { recursive: true });
   const bright = "lutrgb=r=val*8:g=val*8:b=val*8";
@@ -156,14 +241,14 @@ try {
   const chrome = await renderFrames(frames);
   const out = join(root, CLIP);
   run(FFMPEG, ENCODE.map((a) => a.replace("<frames>", frames).replace("<out>", out)));
-  const maxima = await decodeMaxima(out);
-  if (maxima.length !== RAIN.frames) throw new Error(`decoded ${maxima.length} frames, not ${RAIN.frames}`);
-  const over = maxima.map((m, f) => ({ ...m, f })).filter((m) => m.max > RAIN_LUMINANCE_CAP);
-  if (over.length > 0) throw new Error(`over the cap L ${RAIN_LUMINANCE_CAP}: ${over.map((m) => `frame ${m.f} at ${m.x},${m.y} (L ${m.max.toFixed(4)})`).join("; ")}`);
-  const peak = Math.max(...maxima.map((m) => m.max));
-  const peakFrame = maxima.findIndex((m) => m.max === peak);
-  const sorted = maxima.map((m, f) => [m.max, f]).sort((a, b) => a[0] - b[0]);
-  const typical = sorted[Math.floor(sorted.length / 2)][1];
+  const decoded = { ffmpeg: await decodeMaxima(out), browser: await browserMaxima() };
+  for (const [by, maxima] of Object.entries(decoded)) {
+    if (maxima.length !== RAIN.frames) throw new Error(`${by} decoded ${maxima.length} frames, not ${RAIN.frames}`);
+    const over = maxima.map((m, f) => ({ ...m, f })).filter((m) => m.max > RAIN_LUMINANCE_CAP);
+    if (over.length > 0) throw new Error(`${by}: over the cap L ${RAIN_LUMINANCE_CAP}: ${over.map((m) => `frame ${m.f} at ${m.x},${m.y} (L ${m.max.toFixed(4)})`).join("; ")}`);
+  }
+  const { peak, peakFrame, typical } = summarise(decoded.browser);
+  const decodedByFfmpeg = summarise(decoded.ffmpeg);
   const bytes = readFileSync(out);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   if (bytes.length > 8 * 1024 * 1024) throw new Error(`${CLIP} is ${bytes.length} bytes, over 8 MiB`);
@@ -185,7 +270,9 @@ try {
     `  ffmpeg ${ENCODE.join(" ").replace("<frames>", "frames").replace("<out>", CLIP)}`,
     "  ```",
     "",
-    `- Decoded as BT.709 limited range: the brightest pixel is L ${peak.toFixed(4)}, first in frame ${peakFrame}, within the cap the table states.`,
+    `- Played in the same Chromium, each frame seeked at its centre and drawn to a canvas: the brightest pixel is L ${peak.toFixed(4)}, first in frame ${peakFrame}. The table gives this one, as a browser shows it.`,
+    `- Decoded by ffmpeg as BT.709 limited range: the brightest pixel is L ${decodedByFfmpeg.peak.toFixed(4)}, first in frame ${decodedByFfmpeg.peakFrame}.`,
+    "- Both are within the cap the table states.",
     "<!-- rain-build:end -->",
   ].join("\n");
   let readme = readFileSync(join(root, "README.md"), "utf8");
@@ -195,7 +282,7 @@ try {
   readme = readme.replace(/<!-- rain-build:start -->[\s\S]*<!-- rain-build:end -->/, record);
   writeFileSync(join(root, "README.md"), readme);
   if (samples !== null) writeSamples(samples, out, peakFrame, typical);
-  console.log(JSON.stringify({ bytes: bytes.length, sha256, peak, peakFrame, typical, generator, dirty }));
+  console.log(JSON.stringify({ bytes: bytes.length, sha256, peak, peakFrame, typical, ffmpeg: decodedByFfmpeg, generator, dirty }));
 } finally {
   if (keep === null) rmSync(frames, { recursive: true, force: true });
 }

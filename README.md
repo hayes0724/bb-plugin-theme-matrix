@@ -82,9 +82,11 @@ CHROME=/path/to/chrome FFMPEG=/path/to/ffmpeg node tools/rain/build.mjs
 
 The frames come out the same from the same seed and browser build. The
 encode is byte-exact only with the same ffmpeg build, which the record
-below names. The build decodes what it encoded as a player does (BT.709,
-limited range) and fails if any pixel is over the cap, then rewrites the
-clip's row in the table below and this record:
+below names. The build decodes what it encoded twice, with ffmpeg as a
+player does (BT.709, limited range) and in the same Chromium as a page
+shows it, and fails if any pixel in either is over the cap. Then it
+rewrites the clip's row in the table below, which gives the brightest pixel
+as the browser shows it, and this record:
 
 <!-- rain-build:start -->
 - Generator: `tools/rain/` at commit 375c238; seed 20261207.

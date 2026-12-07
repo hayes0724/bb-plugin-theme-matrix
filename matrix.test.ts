@@ -196,6 +196,16 @@ describe("Matrix preset and assets", () => {
     for (const file of files) expect(rows.has(file), `${file} has a digest row`).toBe(true);
   });
 
+  it("ships only images, video and fonts under assets/, as the catalog validator requires; the fonts' licence text is in licenses/", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(join(here, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
+    expect(walk("assets").filter((file) => !/\.(?:svg|png|jpe?g|webp|webm|mp4|woff2?|ttf|otf)$/.test(file))).toEqual([]);
+    const text = "licenses/OFL-JetBrainsMono.txt";
+    expect(read(text).toString("utf8"), text).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    expect(readme, `the README names ${text}`).toContain(`\`${text}\``);
+    expect(read("NOTICE").toString("utf8"), `NOTICE names ${text}`).toContain(text);
+  });
+
   for (const [file, row] of digestRows(readme)) {
     it(`${file} is the file the README describes`, () => {
       const bytes = read(file);

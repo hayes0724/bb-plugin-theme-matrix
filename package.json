@@ -11,13 +11,25 @@
   "bb": {
     "name": "GenUI Theme Template",
     "description": "A teal BB palette for light and dark mode. First install selects Sample. Colours work on their own. GenUI Next adds Sample's optional background. Sample Plain uses the same colours and keeps your current background and other GenUI Next settings.",
-    "branding": { "icon": "Sun" },
+    "branding": {
+      "icon": "Sun"
+    },
     "server": "./server.ts",
     "app": "./app.tsx",
     "skills": [],
     "themes": [
-      { "id": "sample", "name": "Sample", "description": "Calm teal palette with a GenUI Next background preset.", "css": "./themes/sample.css" },
-      { "id": "sample-plain", "name": "Sample Plain", "description": "The same teal colours. Keeps your current background and other GenUI Next settings.", "css": "./themes/sample-plain.css" }
+      {
+        "id": "sample",
+        "name": "Sample",
+        "description": "Calm teal palette with a GenUI Next background preset.",
+        "css": "./themes/sample.css"
+      },
+      {
+        "id": "sample-plain",
+        "name": "Sample Plain",
+        "description": "The same teal colours. Keeps your current background and other GenUI Next settings.",
+        "css": "./themes/sample-plain.css"
+      }
     ]
   },
   "genuiNext": {
@@ -28,6 +40,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "puppeteer-core": "24.43.1",
     "vitest": "^5.0.5"
   }
 }

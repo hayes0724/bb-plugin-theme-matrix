@@ -185,7 +185,7 @@ try {
     `  ffmpeg ${ENCODE.join(" ").replace("<frames>", "frames").replace("<out>", CLIP)}`,
     "  ```",
     "",
-    `- Decoded as BT.709 limited range: the brightest pixel is L ${peak.toFixed(4)}, first in frame ${peakFrame}, under the cap L ${cap}.`,
+    `- Decoded as BT.709 limited range: the brightest pixel is L ${peak.toFixed(4)}, first in frame ${peakFrame}, within the cap the table states.`,
     "<!-- rain-build:end -->",
   ].join("\n");
   let readme = readFileSync(join(root, "README.md"), "utf8");

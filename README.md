@@ -97,7 +97,7 @@ clip's row in the table below and this record:
   ffmpeg -hide_banner -loglevel error -y -framerate 24 -i frames/frame-%03d.png -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -profile:v high -preset slow -crf 8 -x264-params psy-rd=0.0:aq-mode=0 -g 48 -threads 1 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -an -map_metadata -1 -fflags +bitexact -flags:v +bitexact -movflags +faststart assets/rain.mp4
   ```
 
-- Decoded as BT.709 limited range: the brightest pixel is L 0.0146, first in frame 241, under the cap L 0.0170.
+- Decoded as BT.709 limited range: the brightest pixel is L 0.0146, first in frame 241, within the cap the table states.
 <!-- rain-build:end -->
 
 ## If it isn't selected

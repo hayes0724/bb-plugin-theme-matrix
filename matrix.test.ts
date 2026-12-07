@@ -293,4 +293,9 @@ describe("the rain", () => {
     expect(frame).toBeLessThan(288);
     expect(row).toMatch(/1920×1080, 24 fps, 288 frames/);
   });
+
+  it("the README gives the cap and the peak once, in that row only, so a reader can't pick up another figure", () => {
+    expect([...readme.matchAll(/\bcap L \d/g)].length, "\"cap L <n>\" in the README").toBe(1);
+    expect([...readme.matchAll(/\bpeak L \d+(?:\.\d+)? first at frame \d/g)].length, "\"peak L <n> first at frame <i>\" in the README").toBe(1);
+  });
 });

@@ -1,46 +1,49 @@
 {
-  "name": "bb-plugin-genui-theme-default",
-  "version": "0.1.0",
+  "name": "bb-plugin-theme-matrix",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "engines": {
     "bb": ">=0.51",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "GenUI Theme Template",
-    "description": "A teal BB palette for light and dark mode. First install selects Sample. Colours work on their own. GenUI Next adds Sample's optional background. Sample Plain uses the same colours and keeps your current background and other GenUI Next settings.",
+    "name": "Matrix",
+    "description": "An always-dark BB palette with phosphor-green text on near-black. First install selects Matrix. Colours work on their own. GenUI Next adds animated code rain and JetBrains Mono. Matrix Plain uses the same colours and keeps your current background and other GenUI Next settings.",
     "branding": {
-      "icon": "Sun"
+      "icon": "Binary"
     },
     "server": "./server.ts",
     "app": "./app.tsx",
     "skills": [],
     "themes": [
       {
-        "id": "sample",
-        "name": "Sample",
-        "description": "Calm teal palette with a GenUI Next background preset.",
-        "css": "./themes/sample.css"
+        "id": "matrix",
+        "name": "Matrix",
+        "description": "Always-dark phosphor-green colours, with code rain and JetBrains Mono from GenUI Next.",
+        "css": "./themes/matrix.css"
       },
       {
-        "id": "sample-plain",
-        "name": "Sample Plain",
-        "description": "The same teal colours. Keeps your current background and other GenUI Next settings.",
-        "css": "./themes/sample-plain.css"
+        "id": "matrix-plain",
+        "name": "Matrix Plain",
+        "description": "The same phosphor-green palette. Keeps your current background and other GenUI Next settings.",
+        "css": "./themes/matrix-plain.css"
       }
     ]
   },
   "genuiNext": {
-    "firstInstall": "sample"
+    "firstInstall": "matrix"
   },
   "dependencies": {
     "@get-bb/plugin-sdk": "0.6.216",
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
     "puppeteer-core": "24.43.1",
+    "typescript": "^5.9.3",
     "vitest": "^5.0.5"
   }
 }

@@ -1,0 +1,199 @@
+/* Matrix: an always-dark palette.
+   Our own palette: phosphor-green ink on near-black green surfaces.
+   Always dark: BB's light and dark modes get the same colours, with BB's
+   dark recipe for surfaces, shadows and native controls. Muted, readback and
+   subtle text are explicit and bright enough that where BB dims them
+   (opacity or alpha) they stay as legible as under BB's own dark palette.
+   Plain BB tokens only, so it works the same with or without GenUI Next. */
+:root,
+.light {
+  /* Surfaces, ink and accents. */
+  --canvas: #030b06;
+  --background: #030b06;
+  --card: #07170d;
+  --popover: #07170d;
+  --ink: #8fd1a4;
+  --primary: #2dff82;
+  --primary-foreground: #021007;
+  --ring: #2dff82;
+  --muted-foreground: #7ad096;
+  --readback-foreground: #6db986;
+  --subtle-foreground: #59a472;
+  /* Status, diff and terminal colours, the same in both modes. */
+  --warning: #ffb347;
+  --warning-text: #ffb347;
+  --destructive: #ff5a6e;
+  --destructive-foreground: #030b06;
+  --destructive-text: #ff5a6e;
+  --success: #4fe38a;
+  --success-foreground: #4fe38a;
+  --attention: #e6d45a;
+  --attention-foreground: #030b06;
+  --diff-added: #4fe38a;
+  --diff-removed: #ff5a6e;
+  --pr-merged: #b48cff;
+  --timeline-accent: #2dff82;
+  --ansi-0: #16301f;
+  --ansi-1: #ff5a6e;
+  --ansi-2: #3ee07a;
+  --ansi-3: #e6d45a;
+  --ansi-4: #5ab0ff;
+  --ansi-5: #d08cff;
+  --ansi-6: #4fe3d0;
+  --ansi-7: #b8e8c6;
+  --ansi-8: #2a4d36;
+  --ansi-9: #ff7a8a;
+  --ansi-10: #6dffa3;
+  --ansi-11: #f2e57a;
+  --ansi-12: #7fc2ff;
+  --ansi-13: #e0a8ff;
+  --ansi-14: #7af0e0;
+  --ansi-15: #e2fbe9;
+  --ansi-bg-fg-0: #8fd1a4;
+  --ansi-bg-fg-1: #030b06;
+  --ansi-bg-fg-2: #030b06;
+  --ansi-bg-fg-3: #030b06;
+  --ansi-bg-fg-4: #030b06;
+  --ansi-bg-fg-5: #030b06;
+  --ansi-bg-fg-6: #030b06;
+  --ansi-bg-fg-7: #030b06;
+  --ansi-bg-fg-8: #8fd1a4;
+  --ansi-bg-fg-9: #030b06;
+  --ansi-bg-fg-10: #030b06;
+  --ansi-bg-fg-11: #030b06;
+  --ansi-bg-fg-12: #030b06;
+  --ansi-bg-fg-13: #030b06;
+  --ansi-bg-fg-14: #030b06;
+  --ansi-bg-fg-15: #030b06;
+  /* The near-black green surfaces, and BB's dark recipe for the rest of the surfaces, the
+     shadows and native controls: its light recipe mixes for a light canvas. */
+  color-scheme: dark;
+  --sidebar: #051009;
+  --secondary: #0b2214;
+  --muted: #0d2617;
+  --accent: #0d2617;
+  --border: color-mix(in oklch, var(--ink) 19.4%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--ink) 21%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--ink) 11%, var(--canvas));
+  --input: color-mix(in oklch, var(--ink) 32.6%, var(--canvas));
+  --sidebar-accent: color-mix(in oklch, var(--ink) 12%, var(--canvas));
+  --sidebar-border: color-mix(in oklch, var(--ink) 18.1%, var(--canvas));
+  --sidebar-search-match: color-mix(in oklab, oklch(80% 0.13 88), var(--canvas) 80%);
+  --state-hover: color-mix(in oklab, var(--ink) 13.8%, transparent);
+  --state-active: color-mix(in oklab, var(--ink) 22.5%, transparent);
+  --pill-surface: linear-gradient(to bottom, color-mix(in oklch, var(--ink) 13%, var(--canvas)), color-mix(in oklch, var(--ink) 11.9%, var(--canvas)));
+  --pill-surface-selected: linear-gradient(to bottom, color-mix(in oklch, var(--ink) 20.7%, var(--canvas)), color-mix(in oklch, var(--ink) 18.7%, var(--canvas)));
+  --pill-surface-selected-border: color-mix(in oklch, var(--ink) 25.2%, var(--canvas));
+  --pill-shadow: 0 1px 1px 0 oklch(0% 0 0 / 0.08);
+  --shadow-color: #0006;
+  --shadow-opacity: 0.4;
+  --shadow-2xs: 0px 2px 0px 0px #0003;
+  --shadow-xs: 0px 2px 0px 0px #0003;
+  --shadow-sm: 0px 2px 0px 0px #0000004d, 0px 1px 2px -1px #0006;
+  --shadow: 0px 2px 0px 0px #0000004d, 0px 1px 2px -1px #0006;
+  --shadow-md: 0px 2px 0px 0px #0000004d, 0px 2px 4px -1px #00000080;
+  --shadow-lg: 0px 2px 0px 0px #0000004d, 0px 4px 6px -1px #00000080;
+  --shadow-xl: 0px 2px 0px 0px #00000059, 0px 8px 10px -1px #0000008c;
+  --shadow-2xl: 0px 2px 0px 0px #0009;
+  --shadow-lift: 0px -4px 12px -4px #00000042;
+  --surface-selected: color-mix(in oklab, var(--primary) 12%, transparent);
+  --surface-attention: color-mix(in oklab, var(--attention) 12%, transparent);
+  --surface-destructive: color-mix(in oklab, var(--destructive) 8%, transparent);
+  --surface-destructive-border: color-mix(in oklab, var(--destructive) 30%, transparent);
+}
+
+.dark {
+  /* Surfaces, ink and accents. */
+  --canvas: #030b06;
+  --background: #030b06;
+  --card: #07170d;
+  --popover: #07170d;
+  --ink: #8fd1a4;
+  --primary: #2dff82;
+  --primary-foreground: #021007;
+  --ring: #2dff82;
+  --muted-foreground: #7ad096;
+  --readback-foreground: #6db986;
+  --subtle-foreground: #59a472;
+  /* Status, diff and terminal colours, the same in both modes. */
+  --warning: #ffb347;
+  --warning-text: #ffb347;
+  --destructive: #ff5a6e;
+  --destructive-foreground: #030b06;
+  --destructive-text: #ff5a6e;
+  --success: #4fe38a;
+  --success-foreground: #4fe38a;
+  --attention: #e6d45a;
+  --attention-foreground: #030b06;
+  --diff-added: #4fe38a;
+  --diff-removed: #ff5a6e;
+  --pr-merged: #b48cff;
+  --timeline-accent: #2dff82;
+  --ansi-0: #16301f;
+  --ansi-1: #ff5a6e;
+  --ansi-2: #3ee07a;
+  --ansi-3: #e6d45a;
+  --ansi-4: #5ab0ff;
+  --ansi-5: #d08cff;
+  --ansi-6: #4fe3d0;
+  --ansi-7: #b8e8c6;
+  --ansi-8: #2a4d36;
+  --ansi-9: #ff7a8a;
+  --ansi-10: #6dffa3;
+  --ansi-11: #f2e57a;
+  --ansi-12: #7fc2ff;
+  --ansi-13: #e0a8ff;
+  --ansi-14: #7af0e0;
+  --ansi-15: #e2fbe9;
+  --ansi-bg-fg-0: #8fd1a4;
+  --ansi-bg-fg-1: #030b06;
+  --ansi-bg-fg-2: #030b06;
+  --ansi-bg-fg-3: #030b06;
+  --ansi-bg-fg-4: #030b06;
+  --ansi-bg-fg-5: #030b06;
+  --ansi-bg-fg-6: #030b06;
+  --ansi-bg-fg-7: #030b06;
+  --ansi-bg-fg-8: #8fd1a4;
+  --ansi-bg-fg-9: #030b06;
+  --ansi-bg-fg-10: #030b06;
+  --ansi-bg-fg-11: #030b06;
+  --ansi-bg-fg-12: #030b06;
+  --ansi-bg-fg-13: #030b06;
+  --ansi-bg-fg-14: #030b06;
+  --ansi-bg-fg-15: #030b06;
+  /* The near-black green surfaces, and BB's dark recipe for the rest of the surfaces, the
+     shadows and native controls: its light recipe mixes for a light canvas. */
+  color-scheme: dark;
+  --sidebar: #051009;
+  --secondary: #0b2214;
+  --muted: #0d2617;
+  --accent: #0d2617;
+  --border: color-mix(in oklch, var(--ink) 19.4%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--ink) 21%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--ink) 11%, var(--canvas));
+  --input: color-mix(in oklch, var(--ink) 32.6%, var(--canvas));
+  --sidebar-accent: color-mix(in oklch, var(--ink) 12%, var(--canvas));
+  --sidebar-border: color-mix(in oklch, var(--ink) 18.1%, var(--canvas));
+  --sidebar-search-match: color-mix(in oklab, oklch(80% 0.13 88), var(--canvas) 80%);
+  --state-hover: color-mix(in oklab, var(--ink) 13.8%, transparent);
+  --state-active: color-mix(in oklab, var(--ink) 22.5%, transparent);
+  --pill-surface: linear-gradient(to bottom, color-mix(in oklch, var(--ink) 13%, var(--canvas)), color-mix(in oklch, var(--ink) 11.9%, var(--canvas)));
+  --pill-surface-selected: linear-gradient(to bottom, color-mix(in oklch, var(--ink) 20.7%, var(--canvas)), color-mix(in oklch, var(--ink) 18.7%, var(--canvas)));
+  --pill-surface-selected-border: color-mix(in oklch, var(--ink) 25.2%, var(--canvas));
+  --pill-shadow: 0 1px 1px 0 oklch(0% 0 0 / 0.08);
+  --shadow-color: #0006;
+  --shadow-opacity: 0.4;
+  --shadow-2xs: 0px 2px 0px 0px #0003;
+  --shadow-xs: 0px 2px 0px 0px #0003;
+  --shadow-sm: 0px 2px 0px 0px #0000004d, 0px 1px 2px -1px #0006;
+  --shadow: 0px 2px 0px 0px #0000004d, 0px 1px 2px -1px #0006;
+  --shadow-md: 0px 2px 0px 0px #0000004d, 0px 2px 4px -1px #00000080;
+  --shadow-lg: 0px 2px 0px 0px #0000004d, 0px 4px 6px -1px #00000080;
+  --shadow-xl: 0px 2px 0px 0px #00000059, 0px 8px 10px -1px #0000008c;
+  --shadow-2xl: 0px 2px 0px 0px #0009;
+  --shadow-lift: 0px -4px 12px -4px #00000042;
+  --surface-selected: color-mix(in oklab, var(--primary) 12%, transparent);
+  --surface-attention: color-mix(in oklab, var(--attention) 12%, transparent);
+  --surface-destructive: color-mix(in oklab, var(--destructive) 8%, transparent);
+  --surface-destructive-border: color-mix(in oklab, var(--destructive) 30%, transparent);
+}

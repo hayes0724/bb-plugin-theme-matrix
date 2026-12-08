@@ -309,3 +309,18 @@ describe("the rain", () => {
     expect([...readme.matchAll(/\bpeak L \d+(?:\.\d+)? first at frame \d/g)].length, "\"peak L <n> first at frame <i>\" in the README").toBe(1);
   });
 });
+
+// The listing: bb.description is what BB's marketplace shows (and the catalog entry must equal it). It is
+// plain text with no links, so it names what the package needs and every licensed asset in words; the full
+// credits, with links, are in the README and NOTICE.
+describe("the listing", () => {
+  const listing: string = manifest.bb.description;
+  it("names the BB it needs, as engines.bb says", () => {
+    const bb = /^>=(\d+\.\d+(?:\.\d+)?)$/.exec(manifest.engines.bb)?.[1];
+    expect(bb, "engines.bb is a >= range").toBeDefined();
+    expect(listing).toContain(`Requires BB ${bb} or later.`);
+  });
+  it("names each licensed asset: the rain under CC0 1.0 and the font under the SIL OFL 1.1", () => {
+    for (const words of ["The original code rain is released under CC0 1.0.", "JetBrains Mono uses the SIL Open Font License 1.1."]) expect(listing).toContain(words);
+  });
+});

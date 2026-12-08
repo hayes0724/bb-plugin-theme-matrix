@@ -10,7 +10,7 @@
   },
   "bb": {
     "name": "Matrix",
-    "description": "An always-dark BB palette with phosphor-green text on near-black. First install selects Matrix. Colours work on their own. GenUI Next adds animated code rain and JetBrains Mono. Matrix Plain uses the same colours and keeps your current background and other GenUI Next settings.",
+    "description": "Matrix stays dark in both BB appearance modes, with phosphor-green text on near-black. Requires BB 0.51 or later. First install selects Matrix. Colours work on their own. Install GenUI Next for animated code rain and JetBrains Mono for text, code and the terminal. Matrix Plain uses the same colours and keeps your current background and other GenUI Next settings. The original code rain is released under CC0 1.0. JetBrains Mono uses the SIL Open Font License 1.1.",
     "branding": {
       "icon": "Binary"
     },

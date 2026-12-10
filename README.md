@@ -1,7 +1,8 @@
 # Matrix
 
 An always-dark BB palette with phosphor-green text on near-black. BB's light
-and dark modes look the same.
+and dark modes look the same. Requires BB
+0.51 or later.
 
 First install selects Matrix. Colours work on their own. Install GenUI Next
 (<https://github.com/hayes0724/bb-plugin-genui-next>) for animated code rain
